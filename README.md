@@ -1,25 +1,59 @@
 # qforge-lab-lean-qpe
 
-Lean 4 (v4.36.0) + Mathlib formalizations of the analytic core of quantum phase estimation / Shor / Ekera-Hastad post-processing, and of a heralding barrier.
-Proofs only -- no `sorry`, no new axioms (`propext`, `Classical.choice`, `Quot.sound` only). **No quantum hardware, no cryptographic-scale claim.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-| File | Main theorems |
-|---|---|
-| `lean/ANTIGRAVITY_G5_1_QPECosetLaw.lean` | exact Dirichlet-kernel output law of the QFT on a periodic coset state; resonance probability `M/Q`; total probability = 1; nearest-peak lower bound `P(y) >= (4/pi^2)(M/Q)`; `405/1000 < 4/pi^2` |
-| `lean/ANTIGRAVITY_G5_2_ShorEHEndToEnd.lean` | Legendre unique-fraction recovery; nearest peaks are close and injective; coprime-peak total probability bound; nontrivial square root of 1 yields a factor; Ekera-Hastad Euler bridge, quadratic factor recovery, 2-D peak product bound |
-| `lean/ANTIGRAVITY_G5_3_HeraldBarrier.lean` | for any finite-mode complex window with zero sum and unit l2 norm: `1/(sum ||gamma_j||)^2 <= 1/2` (tight: 2-mode sine window), equality forces equal-modulus nonzero modes; 3-mode Hann window attains exactly `3/8`; dropping the zero-sum condition allows `5/8 > 1/2` |
+Lean 4 formalizations around quantum phase estimation coset structure and a Shor end-to-end lemma chain. Intended as machine-checked classical mathematics about the algorithms, not as a hardware experiment.
 
-Files are verbatim from the research lane (their sha256 are in `SHA256SUMS`).
+Classical formal math only; no quantum hardware used.
 
-## Independent replay (done before staging)
-* Lean 4.36.0 compile: rc = 0 for all three files, `#print axioms` = standard three only.
-* **Second kernel (nanoda)**: exports of the *namespace-qualified* declarations (`AntigravityG51.*`, `AntigravityG52.*`) -- 157 MB / 158 MB -- accepted (rc 0); with `Classical.choice` or `propext` withheld nanoda rejects (rc 1), so the check is non-vacuous. G5.3 (no namespace): 50 MB export accepted, same negative controls reject.
-* Planted error: changing `3/8` to `5/8` in `herald_hann_three_eighths` makes the Lean check fail (rc 1).
+## Key results
 
-**Note on tooling:** a wrapper script that guesses declaration names from `theorem foo` lines silently exports almost nothing for files wrapped in `namespace ...` (173-byte export), so "second kernel OK" from such a wrapper is vacuous for G5.1 / G5.2. Use qualified names, as in `CHECKING.md`.
+| Item | Value | Framing | Source |
+|---|---|---|---|
+| Lean modules | ANTIGRAVITY_G5_1_QPECosetLaw.lean, ANTIGRAVITY_G5_2_ShorEHEndToEnd.lean, ANTIGRAVITY_G5_3_HeraldBarrier.lean | finite Lean proofs | `lean/` |
+| Toolchain pin | see `lean-toolchain` | replay pin | `lean-toolchain` |
+| Check instructions | documented | | `CHECKING.md` |
 
-## Not claimed
-* This is a formalization of textbook QPE / Shor / Ekera-Hastad analytics. Peng et al. (PNAS 2023, Coq/SQIR) already formalized Shor's algorithm in Coq; I have not searched for prior Lean formalizations, so no "first" claim is made.
-* Nothing here is a statement about real hardware or key sizes.
+## How to verify
 
-See `CHECKING.md` for the exact commands. MIT licensed.
+Follow `CHECKING.md` (Lean toolchain pinned by `lean-toolchain`). Typical shape:
+
+```bash
+cat lean-toolchain
+# then use the documented lean436 / lake / nanoda flow from CHECKING.md
+```
+
+## Layout
+
+- `lean/` — proof modules
+- `CHECKING.md`, `SHA256SUMS`, `LICENSE`
+
+## Scope and limits
+
+- Finite formal lemmas about QPE/Shor structure. Not a cryptanalysis claim and not a hardware claim.
+
+## Related repos
+
+Other public `qforge-lab-*` packages in this org:
+
+- [qforge-lab-ai22-lean-affine-fonollosa](https://github.com/cloudseedingtechnologies-ux/qforge-lab-ai22-lean-affine-fonollosa) — Lean formalizations of an affine short discrete-log collision lemma and a Fonollosa upper-bound statement
+- [qforge-lab-bb-circuits](https://github.com/cloudseedingtechnologies-ux/qforge-lab-bb-circuits) — Circuit-level checks for bivariate-bicycle qLDPC codes (schedules, Stim, DRAT)
+- [qforge-lab-bb-codes](https://github.com/cloudseedingtechnologies-ux/qforge-lab-bb-codes) — Independent distance lower/upper checks for BB-144 and BB-192
+- [qforge-lab-bb-w7-asymmetric-c34prep](https://github.com/cloudseedingtechnologies-ux/qforge-lab-bb-w7-asymmetric-c34prep) — Asymmetric weight-7 bivariate-bicycle constructions and prep artifacts
+- [qforge-lab-bh4-catalog](https://github.com/cloudseedingtechnologies-ux/qforge-lab-bh4-catalog) — Catalog of BH4-related finite constructions and checkers
+- [qforge-lab-carbon-lean-c34prep](https://github.com/cloudseedingtechnologies-ux/qforge-lab-carbon-lean-c34prep) — Carbon/Cobalt Lean 4.36 dual-kernel proof suite (#1-#38)
+- [qforge-lab-fonollosa-n10-641-755](https://github.com/cloudseedingtechnologies-ux/qforge-lab-fonollosa-n10-641-755) — Fonollosa N_min(10) band receipts for moduli 641-755
+- [qforge-lab-fonollosa-n10-closure-1016](https://github.com/cloudseedingtechnologies-ux/qforge-lab-fonollosa-n10-closure-1016) — Conditional exact settlement N_min(10)=1016 with 569-1015 chain
+- [qforge-lab-lean-fonollosa-bb](https://github.com/cloudseedingtechnologies-ux/qforge-lab-lean-fonollosa-bb) — Lean + ledger tooling around Fonollosa / BB finite results
+- [qforge-lab-nonabelian-2bga-w8-sl2f8-z127](https://github.com/cloudseedingtechnologies-ux/qforge-lab-nonabelian-2bga-w8-sl2f8-z127) — Non-abelian 2BGA / SL(2,F8) distance frontier (exact and upper bounds)
+- [qforge-lab-nonabelian-frobenius-bb-w7](https://github.com/cloudseedingtechnologies-ux/qforge-lab-nonabelian-frobenius-bb-w7) — Non-abelian Frobenius BB codes with exact zero-DRAT distances
+- [qforge-lab-shor-credit-study](https://github.com/cloudseedingtechnologies-ux/qforge-lab-shor-credit-study) — Finite classical Shor post-processing credit study with null baselines
+- [qforge-lab-starlight-30q-frobenius-v164](https://github.com/cloudseedingtechnologies-ux/qforge-lab-starlight-30q-frobenius-v164) — <=30-qubit classical Frobenius statevector kernels + V164 exact-integer LLL
+- [qforge-lab-starlight-lightning](https://github.com/cloudseedingtechnologies-ux/qforge-lab-starlight-lightning) — Starlight/Lightning quantum-language and simulation stack artifacts
+- [qforge-lab-symons192-exact-d16-closure](https://github.com/cloudseedingtechnologies-ux/qforge-lab-symons192-exact-d16-closure) — EXACT distance d=16 closure for Symons-192 [[192,20]]
+- [qforge-lab-symons192-w15-cover-c33](https://github.com/cloudseedingtechnologies-ux/qforge-lab-symons192-w15-cover-c33) — DRAT-certified d>=15 cover ledger for Symons-192 (pre-exact-d16)
+- [qforge-lab-zerospill-sm86-gpu-engines](https://github.com/cloudseedingtechnologies-ux/qforge-lab-zerospill-sm86-gpu-engines) — Zero-spill sm_86 GPU engines: live Fonollosa beachhead + pre-silicon stacks
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
